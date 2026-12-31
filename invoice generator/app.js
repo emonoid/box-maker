@@ -15,8 +15,9 @@ const themes=[
 ['Ocean','#127785'],['Rose','#b73c62'],['Midnight','#162f51'],['Ochre','#996016'],['Slate','#475b75']]
 const currency={BDT:'৳',USD:'$',EUR:'€',GBP:'£',INR:'₹',PKR:'Rs ',AED:'AED ',SAR:'SAR ',CAD:'CA$',AUD:'A$',MYR:'RM ',SGD:'S$',NPR:'Rs ',LKR:'Rs '}
 for(const [code,symbol] of Object.entries(currency)) $('currency').add(new Option(code+'  ('+symbol.trim()+')',code))
-let theme=0,logo=null,pages=[],uploadId=0
-const value=id=>$(id).value.trim()
+let theme=0,pages=[]
+const logo=$('mark')
+const value=id=>($(id).value ?? $(id).textContent).trim()
 const money=n=>currency[value('currency')]+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const cents=n=>Math.round((Number(n)||0)*100)
 const dateString=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)
@@ -29,45 +30,20 @@ function add(name='',price='',qty=1){
  row.lastChild.onclick=()=>{row.remove();render()}
  $('items').append(row)
 }
-function setLogo(img){
- logo=img
- $('logo').innerHTML=icon('shop')
- if(img)$('logo').replaceChildren(img)
- $('remove').hidden=!img
-}
-function init(example){
+function init(){
  const today=new Date(),due=new Date()
  due.setDate(today.getDate()+14)
  $('editor').reset()
  $('number').value='INV-001'
  $('date').value=dateString(today)
  $('due').value=dateString(due)
- $('advance').value=example?5000:0
- $('discount').value=example?1000:0
+ $('advance').value=0
+ $('discount').value=0
  $('items').replaceChildren()
- uploadId++
- setLogo(null)
- if(example){
- const fields={business:'Forma Studio',phone:'+880 1712 345678',address:'24 Lake Road, Dhanmondi, Dhaka',customer:'Ayesha Rahman',mobile:'+880 1812 345678',location:'12 Park Lane, Banani, Dhaka',note:'Thank you for your business!'}
- for(const [key,v] of Object.entries(fields))$(key).value=v
- add('Brand identity design',12000);add('Business cards',15,200);add('Product packaging',2500,2)
- const img=new Image()
- img.onload=()=>{if(uploadId===1){setLogo(img);render()}}
- img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path fill="#14634d" d="M6 51 28 9h16L22 51ZM28 51l15-29 8 15-7 14Z"/><circle cx="53" cy="15" r="6" fill="#87be85"/></svg>')
- }else add()
+ add()
  render()
 }
-$('pick').onclick=()=>$('file').click()
-$('remove').onclick=()=>{uploadId++;setLogo(null);render()}
-$('file').onchange=async e=>{
- const file=e.target.files[0];e.target.value=''
- if(!file)return
- if(!['image/png','image/jpeg'].includes(file.type)||file.size>5242880)return alert('Choose a PNG or JPG up to 5 MB.')
- const id=++uploadId,img=new Image(),url=URL.createObjectURL(file)
- try{img.src=url;await img.decode();if(id===uploadId){setLogo(img);render()}}
- catch{alert('Could not read this image.')}finally{URL.revokeObjectURL(url)}
-}
-$('reset').onclick=()=>{if(confirm('Clear all fields and start a new invoice?')){init(false);window.scrollTo(0,0)}}
+$('reset').onclick=()=>{if(confirm('Clear all fields and start a new invoice?')){init();window.scrollTo(0,0)}}
 $('add').onclick=()=>{add();$('items').lastChild.firstChild.focus();render()}
 $('editor').onsubmit=e=>e.preventDefault()
 $('editor').oninput=()=>render()
@@ -128,13 +104,13 @@ function draw(data,t,scale,mini=false){
  if(t===8){rect(30,25,740,1081,color);rect(32,27,736,1077,white)}
  if(t===9){rect(0,0,28,1132,color);rect(28,0,772,150,tint)}
  const flip=[3,5,8].includes(t),x=flip?344:54
- if(logo){
- const k=Math.min(70/logo.naturalWidth,70/logo.naturalHeight)
- if(dark)rect(x,49,74,74,white,12)
- c.drawImage(logo,x+37-logo.naturalWidth*k/2,86-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k)
+ if(logo.naturalWidth){
+ const k=Math.min(138/logo.naturalWidth,76/logo.naturalHeight)
+ if(dark)rect(x,43,148,86,white,10)
+ c.drawImage(logo,x+74-logo.naturalWidth*k/2,86-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k)
  }
- const left=x+(logo?87:0)
- txt(value('business'),left,83,28,780,dark?white:ink,'left',logo?310:390,true)
+ const left=x+165
+ txt(value('business'),left,83,28,780,dark?white:ink,'left',215,true)
  txt(value('phone'),left,111,16,500,dark?white:gray,'left',300)
  txt(t===2||t===8?'Invoice':'INVOICE',flip?54:746,90,46,760,head,flip?'left':'right',265,true)
  txt(value('number'),flip?55:745,119,18,600,dark?white:gray,flip?'left':'right',265)
@@ -216,9 +192,11 @@ $('download').onclick=async()=>{
  }catch(e){console.error(e);alert('PDF creation failed. Please try again.')}
  finally{button.disabled=false}
 }
-init(true)
+init()
 window.addEventListener('load',async()=>{
  await document.fonts.ready
+ await logo.decode()
+ $('download').disabled=false
  const sample=getData()
  themes.forEach(([name],i)=>{
  const btn=document.createElement('button')
