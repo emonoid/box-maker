@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio — Invoice Generator</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="pdf.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><nav><div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#16634e"/><path d="M9 9H28L23 14H9ZM9 17H23L18 22H9ZM9 25H16L11 30H9Z" fill="#fff"/></svg>Folio</div><span class="divider">Invoice generator</span>
+<button id="reset" data-icon="reset">New invoice</button><button class="primary" id="download" data-icon="download">Download PDF</button></nav></header>
+<main>
+<form id="editor" autocomplete="off">
+<section><h2 data-icon="shop">Your business</h2>
+<div class="upload"><div id="logo"></div><div><button type="button" data-icon="upload" id="pick">Upload logo</button><small>PNG or JPG, up to 5 MB</small></div><button type="button" id="remove" aria-label="Remove logo" data-icon="close"></button><input hidden id="file" type="file" accept="image/png,image/jpeg"></div>
+<div class="grid"><label>Business name<input id="business" maxlength="60" placeholder="Business name"></label><label>Mobile number<input id="phone" type="tel" maxlength="32" placeholder="+880"></label><label class="wide">Address<input id="address" maxlength="130" placeholder="Street, city, country"></label></div>
+</section>
+<section><h2 data-icon="user">Customer details</h2>
+<div class="grid"><label>Customer name<input id="customer" maxlength="60" placeholder="Full name"></label><label>Mobile number<input id="mobile" type="tel" maxlength="32" placeholder="+880"></label><label class="wide">Address<input id="location" maxlength="130" placeholder="Street, city, country"></label></div></section>
+<section><h2 data-icon="paper">Invoice details</h2><div class="grid"><label>Invoice number<input id="number" maxlength="26"></label><label>Currency<select id="currency"></select></label><label>Invoice date<input id="date" type="date"></label><label>Due date<input id="due" type="date"></label></div></section>
+<section><h2 data-icon="box">Products</h2><div class="row"><span>Product name</span><span>Price</span><span>Qty</span><span>Total</span></div><div id="items"></div><button type="button" id="add" data-icon="plus">Add product</button>
+<div class="grid"><label>Total discount<input id="discount" type="number" min="0" max="999999999999" step=".01"></label><label>Advance payment<input id="advance" type="number" min="0" max="999999999999" step=".01"></label><label class="wide">Note<textarea id="note" maxlength="180"></textarea></label></div><strong id="balance"></strong></section>
+</form>
+<aside><div class="bar"><h2>Live preview</h2><span>A4 &nbsp;·&nbsp; 210 × 297 mm</span><button id="zoom" data-icon="zoom" aria-label="Expand preview"></button></div>
+<div id="styles" aria-label="Invoice templates"></div>
+<div id="pages"></div></aside></main>
+<dialog><button id="dismiss" data-icon="close">Close</button><div id="large"></div></dialog>
+</body></html>
