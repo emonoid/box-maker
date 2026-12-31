@@ -17,6 +17,7 @@ const currency={BDT:'৳',USD:'$',EUR:'€',GBP:'£',INR:'₹',PKR:'Rs ',AED:'AE
 for(const [code,symbol] of Object.entries(currency)) $('currency').add(new Option(code+'  ('+symbol.trim()+')',code))
 let theme=0,pages=[]
 const logo=$('mark')
+$('brandMark').src=logo.src
 const value=id=>($(id).value ?? $(id).textContent).trim()
 const money=n=>currency[value('currency')]+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const cents=n=>Math.round((Number(n)||0)*100)
@@ -105,11 +106,15 @@ function draw(data,t,scale,mini=false){
  if(t===9){rect(0,0,28,1132,color);rect(28,0,772,150,tint)}
  const flip=[3,5,8].includes(t),x=flip?344:54
  if(logo.naturalWidth){
- const k=Math.min(138/logo.naturalWidth,76/logo.naturalHeight)
- if(dark)rect(x,43,148,86,white,10)
- c.drawImage(logo,x+74-logo.naturalWidth*k/2,86-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k)
+ const side=Math.min(logo.naturalWidth,logo.naturalHeight)
+ c.save()
+ c.beginPath()
+ c.arc(x+40,86,40,0,Math.PI*2)
+ c.clip()
+ c.drawImage(logo,(logo.naturalWidth-side)/2,(logo.naturalHeight-side)/2,side,side,x,46,80,80)
+ c.restore()
  }
- const left=x+165
+ const left=x+96
  txt(value('business'),left,83,28,780,dark?white:ink,'left',215,true)
  txt(value('phone'),left,111,16,500,dark?white:gray,'left',300)
  txt(t===2||t===8?'Invoice':'INVOICE',flip?54:746,90,46,760,head,flip?'left':'right',265,true)
