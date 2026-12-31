@@ -32,12 +32,10 @@ function add(name='',price='',qty=1){
  $('items').append(row)
 }
 function init(){
- const today=new Date(),due=new Date()
- due.setDate(today.getDate()+14)
+ const today=new Date()
  $('editor').reset()
  $('number').value='INV-001'
  $('date').value=dateString(today)
- $('due').value=dateString(due)
  $('advance').value=0
  $('discount').value=0
  $('items').replaceChildren()
@@ -128,9 +126,8 @@ function draw(data,t,scale,mini=false){
  txt(value('mobile'),54,a+58,16,450,gray,'left',390)
  let b=a+81
  for(const line of lines(value('location'),385,16)){txt(line,54,b,16,450,gray);b+=21}
- ;[['Invoice date',dateText('date')],['Due date',dateText('due')]].forEach(([label,d],i)=>{
- txt(label,475,a+10+i*34,16,500,gray);txt(d,746,a+10+i*34,17,650,ink,'right',150)
- })
+ txt('Invoice date',475,a+10,16,500,gray)
+ txt(dateText('date'),746,a+10,17,650,ink,'right',150)
  y=b+15
  const light=[2,4,6,8,9].includes(t)
  rect(54,y,692,48,light?tint:color,[0,4,5].includes(t)?8:0)
